@@ -3,8 +3,8 @@ include "db.php";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $naslov = $_POST['naslov'];
-    $sadrzaj = $_POST['sadrzaj'];
+    $naslov = trim($_POST['naslov']);
+    $sadrzaj = trim($_POST['sadrzaj']);
 
     $stmt = $conn->prepare("INSERT INTO pitanje (naslov, sadrzaj) VALUES (?, ?)");
     $stmt->bind_param("ss", $naslov, $sadrzaj);
@@ -19,33 +19,85 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <html lang="hr">
 <head>
     <meta charset="UTF-8">
-    <title>Dodaj</title>
+    <title>Dodaj pitanje</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .card {
+            margin-top: 30px;
+            border: none;
+            box-shadow: 0 0 15px rgba(0,0,0,.08);
+        }
+
+        .card-header {
+            background: #198754;
+            color: white;
+            font-weight: 600;
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="container mt-4">
+<div class="container py-4">
 
-    <h1>Dodaj pitanje</h1>
-
-    <form method="POST">
-
-        <div class="mb-3">
-            <label>Naslov</label>
-            <input type="text" name="naslov" class="form-control" required>
+    <div class="card">
+        <div class="card-header">
+            ➕ Dodavanje novog pitanja
         </div>
 
-        <div class="mb-3">
-            <label>Sadržaj</label>
-            <input type="text" name="sadrzaj" class="form-control" required>
+        <div class="card-body">
+
+            <form method="POST">
+
+                <div class="mb-3">
+                    <label for="naslov" class="form-label">
+                        Naslov
+                    </label>
+
+                    <input
+                        type="text"
+                        id="naslov"
+                        name="naslov"
+                        class="form-control"
+                        maxlength="255"
+                        required
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label for="sadrzaj" class="form-label">
+                        Sadržaj
+                    </label>
+
+                    <textarea
+                        id="sadrzaj"
+                        name="sadrzaj"
+                        class="form-control"
+                        rows="6"
+                        required
+                    ></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success">
+                        💾 Spremi
+                    </button>
+
+                    <a href="index.php" class="btn btn-secondary">
+                        Odustani
+                    </a>
+                </div>
+
+            </form>
+
         </div>
-
-        <button type="submit" class="btn btn-primary">Spremi</button>
-        <a href="index.php" class="btn btn-secondary">← Natrag</a>
-
-    </form>
+    </div>
 
 </div>
 

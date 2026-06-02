@@ -3,70 +3,133 @@ include "db.php";
 
 $id = (int)$_GET['ID_pitanje'];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $naslov = $_POST['naslov'];
-    $sadrzaj = $_POST['sadrzaj'];
-
-    $stmt = $conn->prepare(
-        "UPDATE pitanje SET naslov = ?, sadrzaj = ? WHERE ID_pitanje = ?"
-    );
-    $stmt->bind_param("ssi", $naslov, $sadrzaj, $id);
-
-    $stmt->execute();
-
-    header("Location: index.php");
-    exit;
-}
-
 $stmt = $conn->prepare("SELECT * FROM pitanje WHERE ID_pitanje = ?");
 $stmt->bind_param("i", $id);
 $stmt->execute();
 
 $p = $stmt->get_result()->fetch_assoc();
+
+if (!$p) {
+    die("Pitanje ne postoji.");
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    $naslov = trim($_POST['naslov']);
+    $sadrzaj = trim($_POST['sadrzaj']);
+
+    $stmt = $conn->prepare(
+        "UPDATE pitanje
+         SET naslov = ?, sadrzaj = ?
+         WHERE ID_pitanje = ?"
+    );
+
+    $stmt->bind_param("ssi", $naslov, $sadrzaj, $id);
+    $stmt->execute();
+
+    header("Location: index.php");
+    exit;
+}
 ?>
 
 <!DOCTYPE html>
+
 <html lang="hr">
 <head>
     <meta charset="UTF-8">
-    <title>Uredi</title>
+    <title>Uredi pitanje</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background-color: #f8f9fa;
+    }
+
+    .card {
+        margin-top: 30px;
+        border: none;
+        box-shadow: 0 0 15px rgba(0,0,0,.08);
+    }
+
+    .card-header {
+        background: #ffc107;
+        color: #000;
+        font-weight: 600;
+    }
+</style>
+
+
 </head>
 
 <body>
 
-<div class="container mt-4">
+<div class="container py-4">
 
-    <h1>Uredi pitanje</h1>
+<div class="card">
+    <div class="card-header">
+        ✏️ Uređivanje pitanja
+    </div>
 
-    <form method="POST">
+    <div class="card-body">
 
-        <div class="mb-3">
-            <label>Naslov</label>
-            <input type="text"
-                   name="naslov"
-                   class="form-control"
-                   value="<?= htmlspecialchars($p['naslov']) ?>"
-                   required>
-        </div>
+        <form method="POST">
 
-        <div class="mb-3">
-            <label>Sadržaj</label>
-            <input type="text"
-                   name="sadrzaj"
-                   class="form-control"
-                   value="<?= htmlspecialchars($p['sadrzaj']) ?>"
-                   required>
-        </div>
+            <div class="mb-3">
+                <label for="naslov" class="form-label">
+                    Naslov
+                </label>
 
-        <button type="submit" class="btn btn-primary">Spremi</button>
-        <a href="index.php" class="btn btn-secondary">← Natrag</a>
+                <input
+                    type="text"
+                    id="naslov"
+                    name="naslov"
+                    class="form-control"
+                    value="<?= htmlspecialchars($p['naslov']) ?>"
+                    maxlength="255"
+                    required
+                >
+            </div>
 
-    </form>
+            <div class="mb-3">
+                <label for="sadrzaj" class="form-label">
+                    Sadržaj
+                </label>
+
+                <textarea
+                    id="sadrzaj"
+                    name="sadrzaj"
+                    class="form-control"
+                    rows="6"
+                    required
+                ><?= htmlspecialchars($p['sadrzaj']) ?></textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-warning">
+                    💾 Spremi promjene
+                </button>
+
+                <a href="detalj.php?ID_pitanje=<?= $id ?>"
+                   class="btn btn-info text-white">
+                    👁 Pregled
+                </a>
+
+                <a href="index.php"
+                   class="btn btn-secondary">
+                    Odustani
+                </a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+```
 
 </div>
 
 </body>
 </html>
+```
